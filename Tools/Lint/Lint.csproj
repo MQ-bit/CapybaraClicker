@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- pre-commit 훅의 dotnet format 검사가 Assets/01_Script의 게임 코드를 .editorconfig 규칙으로 검사하기 위한 프로젝트. 빌드 결과물은 쓰지 않는다. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- shortcut: Unity 설치 경로를 이 PC 기준으로 고정했다. 다른 PC나 버전에서는 UNITY_EDITOR_DIR 환경 변수로 덮어쓴다. -->
+    <UnityEditorDir Condition="'$(UNITY_EDITOR_DIR)' != ''">$(UNITY_EDITOR_DIR)</UnityEditorDir>
+    <UnityEditorDir Condition="'$(UnityEditorDir)' == ''">C:\Program Files\Unity\Hub\Editor\6000.3.22f1\Editor</UnityEditorDir>
+    <ProjectRoot>$(MSBuildThisFileDirectory)..\..\</ProjectRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(ProjectRoot)Assets\01_Script\**\*.cs" />
+  </ItemGroup>
+
+  <!-- 게임 코드가 쓰는 Unity 엔진 모듈과 패키지 어셈블리(uGUI, TextMeshPro, Input System). 패키지 DLL은 Unity가 한 번 열려야 Library에 생긴다. -->
+  <ItemGroup>
+    <Reference Include="$(UnityEditorDir)\Data\Managed\UnityEngine\*.dll" Private="false" />
+    <Reference Include="$(ProjectRoot)Library\ScriptAssemblies\UnityEngine.UI.dll" Private="false" />
+    <Reference Include="$(ProjectRoot)Library\ScriptAssemblies\Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="$(ProjectRoot)Library\ScriptAssemblies\Unity.InputSystem.dll" Private="false" />
+  </ItemGroup>
+
+</Project>
