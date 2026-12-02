@@ -18,7 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | --- | --- |
 | 카피바라 | Capybara |
 | 오리의 자동 공격 | AutoClicker |
-| 골드·젬 | CurrencyType.Gold, CurrencyType.Gem |
+| 골드·젬 | Gold, Gem |
 | 재화 | Currency |
 | 클릭 파워·자동 파워 | ClickPower, AutoPower |
 | 업그레이드 | UpgradeType, UpgradeSpec |
@@ -66,6 +66,42 @@ Unity에서 더 지키는 것:
 - 인스펙터로 내보낼 필드는 `[SerializeField] private _camelCase`로 쓴다. public 필드는 쓰지 않는다.
 - `Awake`, `Update` 같은 Unity 메서드에도 `private`을 적는다.
 - 코드에 한국어 주석을 단다. 클래스 위에는 무엇을 하는 클래스인지 한 줄, 메서드 안에는 단계마다 한 줄을 적는다.
+
+함수를 나눌 때:
+
+- 재사용하지 않는 코드는 과하게 추상화하지 않는다. 메서드를 나누더라도 원래 메서드에서 1~2단계 깊이까지만 분리한다.
+
+## 싱글톤 설계
+
+### 언제 쓰나
+
+- 게임 전체에서 하나만 있어야 하고, 여러 곳에서 같은 상태를 봐야 하는 것만 싱글톤으로 만든다. 지금 대상은 GameManager(재화·파워)이고, 이후 계정·저장, 출석처럼 게임 전체 상태를 가진 매니저만 추가한다.
+- 씬 안에서 서로 참조할 수 있는 오브젝트(Capybara, Duck, UI 프리팹)는 싱글톤으로 만들지 않는다. 인스펙터 참조나 `FindAnyObjectByType`으로 연결한다.
+- 편해서 싱글톤으로 만들지 않는다. 새로 만들기 전에 기존 매니저가 맡을 일인지 먼저 본다.
+
+### 무엇을 맡기나
+
+- 싱글톤은 상태와 규칙을 가진다. 연출, UI 갱신, 입력 처리는 넣지 않는다. 예: GameManager는 골드를 더하고 쓸 수 있는지 판단하고, 화면에 숫자를 그리는 일은 HUD가 한다.
+- 상태는 private으로 두고 읽기 프로퍼티와 의도가 드러나는 메서드(`AddGold`, `TrySpendGold`)로만 바꾼다. 바깥에서 값을 직접 대입하게 열지 않는다.
+- 규칙(0 이하 무시, 모자라면 실패)은 호출하는 쪽이 아니라 싱글톤 안에서 한 번만 검사한다.
+
+### 의존 방향
+
+- 매니저는 UI를 몰라야 한다. 매니저 코드에 UI 클래스, TextMeshPro, uGUI 타입을 쓰지 않고, UI를 필드로 들고 있거나 찾아서 부르지 않는다.
+- Ingame·Outgame·UI 코드가 싱글톤을 부른다. 싱글톤은 Ingame 오브젝트(Capybara, Duck)도 직접 알지 않는다.
+- 상태가 바뀐 것은 `event Action`을 쓰는 옵저버 패턴으로 알린다. 매니저는 값을 바꾼 뒤 이벤트만 발생시키고, UI가 구독해서 스스로 갱신한다.
+  - 예: GameManager의 `public event Action OnCurrencyChanged;`를 UI_Currency가 구독해 `Refresh`한다.
+  - UI는 `Update`에서 매 프레임 값을 다시 그리지 않고, 이벤트가 올 때만 갱신한다.
+  - 구독은 `Start`에서 하고 처음 한 번 직접 갱신한다. 해제는 `OnDestroy`에서 하며, 매니저가 먼저 사라졌을 수 있으니 `Instance`가 null인지 확인한다.
+- 싱글톤끼리 서로 부르는 것은 한 방향만 허용한다. 서로를 부르게 되면 역할을 다시 나눈다.
+
+### 생명주기
+
+- 싱글톤은 `Core/SingletonBehaviour<T>`를 상속하고, GameScene의 `--- Manager ---` 아래에 미리 배치한다. 코드에서 자동 생성하지 않는다.
+- 자식에서 `Awake`·`OnDestroy`가 필요하면 `private` 대신 `protected override`로 쓰고 `base`를 먼저 호출한다. 초기화 코드는 `if (Instance != this) return;` 뒤에 둔다.
+- 싱글톤 오브젝트에는 그 매니저 하나만 붙인다. 중복으로 생기면 GameObject째 파괴된다.
+- 다른 클래스는 `Start`부터 `Instance`를 쓴다. 자기 초기화는 `Awake`, 남과의 연결은 `Start`에서 한다.
+- 씬이 하나이므로 `DontDestroyOnLoad`는 쓰지 않는다.
 
 ## 작업 방식
 
