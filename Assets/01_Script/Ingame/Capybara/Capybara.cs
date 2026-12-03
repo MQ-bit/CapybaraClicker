@@ -1,13 +1,15 @@
 using UnityEngine;
 
 // 클릭으로 맞는 카피바라. 맞으면 대미지만큼 골드를 올리고, 움찔하며 빨갛게 번쩍인다.
+[RequireComponent(typeof(FeedbackContainer))]
 public class Capybara : MonoBehaviour
 {
-    private IFeedback[] _feedbacks;
+    private FeedbackContainer _feedbackContainer;
 
     private void Awake()
     {
-        _feedbacks = GetComponentsInChildren<IFeedback>();
+        // 피격 연출을 모아 둔 컨테이너를 찾아 둔다.
+        _feedbackContainer = GetComponent<FeedbackContainer>();
     }
 
     public void Hit(double damage)
@@ -21,9 +23,7 @@ public class Capybara : MonoBehaviour
         // 대미지만큼 골드를 올린다.
         GameManager.Instance.AddGold(damage);
 
-        foreach (var feedback in _feedbacks)
-        {
-            feedback.Play();
-        }
+        // 피격 연출을 재생한다.
+        _feedbackContainer.Play();
     }
 }
