@@ -18,7 +18,7 @@ public class ScaleFeedback : MonoBehaviour, IFeedback
         _originalScale = transform.localScale;
     }
 
-    public void Play()
+    public void Play(ClickInfo clickInfo)
     {
         // 이전 크기 Tween을 끊는다.
         transform.DOKill();
