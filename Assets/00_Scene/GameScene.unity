@@ -952,6 +952,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Capybara
       objectReference: {fileID: 0}
+    - target: {fileID: 5705440372891274167, guid: 4ced09bd9296043bdb27a59093ee7ae1, type: 3}
+      propertyPath: _visual
+      value: 
+      objectReference: {fileID: 199607113}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
