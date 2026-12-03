@@ -2,7 +2,7 @@ using DG.Tweening;
 using UnityEngine;
 
 // 자기 Transform을 움찔하게 튕기는 연출 컴포넌트.
-public class ScaleFeedback : MonoBehaviour
+public class ScaleFeedback : MonoBehaviour, IFeedback
 {
     [Header("움찔 (DOPunchScale)")]
     [SerializeField] private float _punchScale = 0.2f;
@@ -18,7 +18,7 @@ public class ScaleFeedback : MonoBehaviour
         _originalScale = transform.localScale;
     }
 
-    public void PlayScale()
+    public void Play()
     {
         // 이전 크기 Tween을 끊는다.
         transform.DOKill();

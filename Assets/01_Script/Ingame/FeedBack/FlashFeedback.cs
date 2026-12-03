@@ -3,7 +3,7 @@ using UnityEngine;
 
 // 자기 SpriteRenderer의 색을 번쩍였다가 원래 색으로 되돌리는 연출 컴포넌트.
 [RequireComponent(typeof(SpriteRenderer))]
-public class FlashFeedback : MonoBehaviour
+public class FlashFeedback : MonoBehaviour, IFeedback
 {
     [Header("번쩍임 (DOColor)")]
     [SerializeField] private Color _flashColor = Color.red;
@@ -19,7 +19,7 @@ public class FlashFeedback : MonoBehaviour
         _originalColor = _spriteRenderer.color;
     }
 
-    public void PlayFlash()
+    public void Play()
     {
         // 이전 색 Tween을 끊는다.
         _spriteRenderer.DOKill();
