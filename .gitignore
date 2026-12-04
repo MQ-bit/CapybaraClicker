@@ -86,3 +86,11 @@ crashlytics-build.properties
 !Tools/Lint/Lint.csproj
 Tools/Lint/bin/
 Tools/Lint/obj/
+
+# archify 출력물 (로컬 경로가 들어 있음)
+.archify/
+
+# 아직 빈 폴더의 meta. shortcut: 폴더에 파일을 넣으면 그 폴더 줄을 지우고 meta를 커밋한다
+/Assets/01_Script/Outgame/Account.meta
+/Assets/01_Script/Outgame/Attendance.meta
+/Assets/01_Script/Outgame/Upgrade.meta
