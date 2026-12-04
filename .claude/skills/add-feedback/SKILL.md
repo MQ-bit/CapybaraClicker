@@ -19,7 +19,7 @@ description: IFeedback을 구현하는 새 피드백(연출) 컴포넌트를 추
 ## 작업 순서
 
 1. `Play`의 매개변수 `ClickInfo`(`Damage`, `HitPosition`, `ClickType`)로 새 연출을 만들 수 있는지, 어떤 참조(컴포넌트, 프리팹, 카메라 등)와 조절값이 필요한지 확인한다.
-2. Capybara, FeedbackContainer, IFeedback, GameManager나 기존 피드백을 바꿔야 한다면, 파일을 만들기 전에 멈추고 무엇을 왜 바꿔야 하는지 사용자에게 알린다. 새 스크립트가 하나 더 필요하거나, 새 프리팹이 필요하거나, 프리팹을 고쳐야 할 때도 같은 방식으로 멈춘다. 대미지 숫자는 기존 `Assets/02_Prefab/Ingame/DamageFloater` 프리팹을 `[SerializeField]` 칸으로 받는다.
+2. Capybara, FeedbackContainer, IFeedback, CurrencyManager·UpgradeManager나 기존 피드백을 바꿔야 한다면, 파일을 만들기 전에 멈추고 무엇을 왜 바꿔야 하는지 사용자에게 알린다. 새 스크립트가 하나 더 필요하거나, 새 프리팹이 필요하거나, 프리팹을 고쳐야 할 때도 같은 방식으로 멈춘다. 대미지 숫자는 기존 `Assets/02_Prefab/Ingame/DamageFloater` 프리팹을 `[SerializeField]` 칸으로 받는다.
 3. `Assets/01_Script/Ingame/FeedBack/`에 `<이름>Feedback.cs` 파일 하나만 만든다. `.meta`는 Unity가 만든다.
 4. 서식 검사를 돌린다.
    ```sh
@@ -35,7 +35,7 @@ description: IFeedback을 구현하는 새 피드백(연출) 컴포넌트를 추
 
 ## 구현 규칙
 
-- `Play`는 연출만 한다. 골드나 게임 데이터를 바꾸지 않고, 다른 피드백, Capybara, GameManager를 참조하지 않는다.
+- `Play`는 연출만 한다. 골드나 게임 데이터를 바꾸지 않고, 다른 피드백, Capybara, CurrencyManager, UpgradeManager를 참조하지 않는다.
 - 조절값은 기본값을 둔 `[SerializeField] private` 필드로 두고 `[Header]`로 묶는다.
 - 고정된 참조는 `Awake`에서 한 번 찾는다. 자기 컴포넌트가 필요하면 `[RequireComponent]`를 붙인다.
 - 고정된 같은 대상(자기 Transform, 카메라 등)에 Tween을 다시 시작할 때는 `DOKill()`로 이전 Tween을 끊고, `Awake`에서 기억한 기준값으로 되돌린 뒤 시작한다(`ScaleFeedback`, `FlashFeedback` 참고).
