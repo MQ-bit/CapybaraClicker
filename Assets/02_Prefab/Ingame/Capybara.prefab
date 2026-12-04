@@ -158,6 +158,9 @@ GameObject:
   - component: {fileID: 6029854619552698038}
   - component: {fileID: 5705440372891274167}
   - component: {fileID: 8651815391956286740}
+  - component: {fileID: -1032781506334771831}
+  - component: {fileID: 4886358906056994175}
+  - component: {fileID: -706732688102682746}
   m_Layer: 0
   m_Name: Capybara
   m_TagString: Untagged
@@ -251,3 +254,45 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 074da40fd5c6f514c8e3fa2608fbe9f5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FeedbackContainer
+--- !u!114 &-1032781506334771831
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5172437073193110396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9c5a61cc43a0434a94f6b4781482295, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraShakeFeedback
+  _shakeDuration: 0.15
+  _shakeStrength: 0.12
+  _shakeVibrato: 10
+--- !u!114 &4886358906056994175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5172437073193110396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: de0e504f0f72b7c46903ace7ecfdc63f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamageFloaterFeedback
+  _damageFloaterPrefab: {fileID: 1314736831871633515, guid: 46fdc9ff59bf72432db1657282610f6e, type: 3}
+  _randomOffsetRange: {x: 0.3, y: 0.2}
+--- !u!114 &-706732688102682746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5172437073193110396}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c8636d8fef46cd419f33c26c32245d9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitEffectFeedback
+  _hitEffectPrefab: {fileID: 216869646063572394, guid: 0cf975af6281b7b4c9554ab9253b72ef, type: 3}
