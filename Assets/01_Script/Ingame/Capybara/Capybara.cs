@@ -21,7 +21,7 @@ public class Capybara : MonoBehaviour
         }
 
         // 대미지만큼 골드를 올린다.
-        CurrencyManager.Instance.Add(CurrencyType.Gold, 10);
+        CurrencyManager.Instance.Add(new Currency(CurrencyType.Gold, damage));
 
         // 이번 클릭 정보를 만들어 피격 연출에 넘긴다.
         ClickInfo clickInfo = new ClickInfo(damage, hitPosition, clickType);

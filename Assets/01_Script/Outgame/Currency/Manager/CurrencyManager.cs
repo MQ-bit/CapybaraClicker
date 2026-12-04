@@ -1,53 +1,70 @@
 using System;
 
-// 재화 종류별 잔액을 배열 하나에 들고 더하기와 빼기를 맡는 싱글톤 클래스.
+// 재화 종류별 잔액을 Currency 배열 하나에 들고 더하기와 빼기를 맡는 싱글톤 클래스.
 public class CurrencyManager : SingletonBehaviour<CurrencyManager>
 {
-    private readonly double[] _balances = new double[(int)CurrencyType.Count];
+    private readonly Currency[] _balances = new Currency[(int)CurrencyType.Count];
 
-    // 잔액이 바뀔 때마다 바뀐 종류를 담아 한 번 호출되는 이벤트.
-    public event Action<CurrencyType> OnCurrencyChanged;
+    // 잔액이 바뀔 때마다 바뀐 뒤의 잔액을 담아 한 번 호출되는 이벤트.
+    public event Action<Currency> OnCurrencyChanged;
 
-    public double Get(CurrencyType type)
+    protected override void Awake()
+    {
+        base.Awake();
+        if (Instance != this)
+        {
+            return;
+        }
+
+        // 배열 기본값은 모두 골드 0이므로, 칸마다 그 종류의 0을 넣는다.
+        for (int i = 0; i < _balances.Length; i++)
+        {
+            _balances[i] = new Currency((CurrencyType)i, 0);
+        }
+    }
+
+    public Currency Get(CurrencyType type)
     {
         // 해당 종류의 잔액을 돌려준다.
         return _balances[(int)type];
     }
 
-    public void Add(CurrencyType type, double amount)
+    public void Add(Currency amount)
     {
-        // 0 이하면 아무것도 하지 않는다.
-        if (amount <= 0)
+        // 0이면 아무것도 하지 않는다. 음수는 Currency가 만들어지지 않는다.
+        if (amount.IsZero)
         {
             return;
         }
 
-        // 해당 종류의 잔액을 더한다.
-        _balances[(int)type] += amount;
+        // 같은 종류의 잔액에 더한다.
+        int index = (int)amount.Type;
+        _balances[index] += amount;
 
-        // 바뀐 종류를 구독자에게 알린다.
-        OnCurrencyChanged?.Invoke(type);
+        // 바뀐 뒤의 잔액을 구독자에게 알린다.
+        OnCurrencyChanged?.Invoke(_balances[index]);
     }
 
-    public bool TrySpend(CurrencyType type, double amount)
+    public bool TrySpend(Currency cost)
     {
-        // 0 이하면 뺄 것이 없으므로 실패로 돌려준다.
-        if (amount <= 0)
+        // 0이면 뺄 것이 없으므로 실패로 돌려준다.
+        if (cost.IsZero)
         {
             return false;
         }
 
         // 잔액이 모자라면 빼지 않고 실패로 돌려준다.
-        if (_balances[(int)type] < amount)
+        int index = (int)cost.Type;
+        if (_balances[index] < cost)
         {
             return false;
         }
 
-        // 해당 종류의 잔액을 뺀다.
-        _balances[(int)type] -= amount;
+        // 같은 종류의 잔액에서 뺀다.
+        _balances[index] -= cost;
 
-        // 바뀐 종류를 구독자에게 알린다.
-        OnCurrencyChanged?.Invoke(type);
+        // 바뀐 뒤의 잔액을 구독자에게 알린다.
+        OnCurrencyChanged?.Invoke(_balances[index]);
 
         return true;
     }
