@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 범위
 
 - 만드는 것: 카피바라 클릭, 오리 자동 공격, 골드와 젬, 손맛 연출과 대미지 플로터, 업그레이드 5종, 이메일 로그인과 회원가입, 출석체크 7칸, 게임 서버 저장
-- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 오브젝트 풀링, 통계 화면
+- 만들지 않는 것: 피버, 동료 3종과 동료 탭, 상점·결제·광고, 룰렛·퀘스트, 랭킹·공지·펀챗, 소셜 로그인, 보너스 카피바라, 통계 화면
 - 요청에 없는 기능은 추가하지 않는다.
 
 ## 용어
@@ -28,7 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 파일 자리
 
 - 새 에셋은 `Assets` 아래의 번호 폴더에 둔다. 스크립트는 `Assets/01_Script`, 기획 값은 `Assets/07_Data`에 둔다.
-- 프리팹은 `Assets/02_Prefab` 아래 Ingame(Stage, Capybara, Duck, DamageFloater)과 UI(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)로 나눈다.
+- 프리팹은 `Assets/02_Prefab` 아래 Ingame(Stage, Capybara, Duck, DamageFloater, HitEffect)과 UI(HUD, UI_UpgradeItem, UI_Login, UI_AttendancePopup)로 나눈다.
 - `Assets/04_Animation`의 클립과 Animator Controller는 요청 없이 고치지 않는다.
 - GameScene의 Hierarchy는 `--- Manager ---`, `--- Click ---`, `--- Game ---`, `--- UI ---` 네 묶음이다. 새 오브젝트도 맞는 묶음 아래에 둔다.
   - Main Camera와 Global Light 2D는 묶음 밖, BGM은 Manager 아래, EventSystem은 UI 아래에 둔다.
@@ -103,7 +103,12 @@ Unity에서 더 지키는 것:
 - 다른 클래스는 `Start`부터 `Instance`를 쓴다. 자기 초기화는 `Awake`, 남과의 연결은 `Start`에서 한다.
 - 씬이 하나이므로 `DontDestroyOnLoad`는 쓰지 않는다.
 
+## 인게임 구조
+
+인게임 코드(`Assets/01_Script/Ingame`, `Assets/01_Script/UI`)를 만들거나 고치기 전에 `.claude/rules/ingame.md`를 읽고 따른다.
+
 ## 작업 방식
 
 - 요청받은 범위 밖의 파일을 고치지 않는다.
 - 코드를 고친 뒤에는 Console에 컴파일 오류가 없는지 확인한다.
+- C# 파일을 만들거나 고친 뒤에는 `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`을 돌려 통과시킨다.
