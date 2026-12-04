@@ -98,7 +98,8 @@ Unity에서 더 지키는 것:
 ### 생명주기
 
 - 싱글톤은 `Core/SingletonBehaviour<T>`를 상속하고, GameScene의 `--- Manager ---` 아래에 미리 배치한다. 코드에서 자동 생성하지 않는다.
-- 자식에서 `Awake`·`OnDestroy`가 필요하면 `private` 대신 `protected override`로 쓰고 `base`를 먼저 호출한다. 초기화 코드는 `if (Instance != this) return;` 뒤에 둔다.
+- 자식의 자기 초기화는 `protected override void OnAwake()`에 둔다. `SingletonBehaviour`의 `Awake`가 살아남은 인스턴스에서만 한 번 부르므로 `base` 호출이나 `Instance` 확인이 필요 없다.
+- `Awake`·`OnDestroy`를 직접 override해야 하면 `private` 대신 `protected override`로 쓰고 `base`를 먼저 호출한다. `Awake`의 초기화 코드는 `if (Instance != this) return;` 뒤에 둔다.
 - 싱글톤 오브젝트에는 그 매니저 하나만 붙인다. 중복으로 생기면 GameObject째 파괴된다.
 - 다른 클래스는 `Start`부터 `Instance`를 쓴다. 자기 초기화는 `Awake`, 남과의 연결은 `Start`에서 한다.
 - 씬이 하나이므로 `DontDestroyOnLoad`는 쓰지 않는다.

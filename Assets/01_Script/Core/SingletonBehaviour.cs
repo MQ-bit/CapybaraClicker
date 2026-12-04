@@ -16,8 +16,14 @@ public abstract class SingletonBehaviour<T> : MonoBehaviour where T : SingletonB
             return;
         }
 
-        // 비어 있으면 자신을 넣는다.
+        // 비어 있으면 자신을 넣고, 자식의 초기화를 부른다.
         _instance = (T)this;
+        OnAwake();
+    }
+
+    // 살아남은 인스턴스일 때만 Awake에서 한 번 불린다. 자식은 여기서 자기 초기화를 한다.
+    protected virtual void OnAwake()
+    {
     }
 
     protected virtual void OnDestroy()
