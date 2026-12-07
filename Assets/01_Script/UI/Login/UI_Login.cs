@@ -22,6 +22,10 @@ public class UI_Login : MonoBehaviour
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
 
+    private readonly ISpecification<string> _emailSpecification = new EmailSpecification();
+    private readonly ISpecification<string> _passwordSpecification = new PasswordSpecification();
+    private readonly LogInOrRegisterUseCase _logInOrRegisterUseCase = new LogInOrRegisterUseCase();
+
     private bool _isLoading;
 
     private void Start()
@@ -35,18 +39,64 @@ public class UI_Login : MonoBehaviour
 
         // 로그인 버튼 클릭을 받을 함수를 연결한다.
         _loginButton.onClick.AddListener(OnLoginButtonClicked);
+
+        // 두 칸에 글자를 칠 때마다 검사하도록 연결한다.
+        _emailInput.onValueChanged.AddListener(OnInputChanged);
+        _passwordInput.onValueChanged.AddListener(OnInputChanged);
+
+        // 시작할 때 지금 글자로 안내 글과 버튼을 한 번 맞춘다.
+        RefreshValidation();
     }
 
     private void OnDestroy()
     {
-        // 버튼이 이미 사라졌으면 해제할 것이 없다.
-        if (_loginButton == null)
+        // 로그인 버튼이 남아 있으면 클릭 연결을 끊는다.
+        if (_loginButton != null)
         {
-            return;
+            _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
         }
 
-        // 로그인 버튼 클릭 연결을 끊는다.
-        _loginButton.onClick.RemoveListener(OnLoginButtonClicked);
+        // 이메일 칸이 남아 있으면 글자 변경 연결을 끊는다.
+        if (_emailInput != null)
+        {
+            _emailInput.onValueChanged.RemoveListener(OnInputChanged);
+        }
+
+        // 비밀번호 칸이 남아 있으면 글자 변경 연결을 끊는다.
+        if (_passwordInput != null)
+        {
+            _passwordInput.onValueChanged.RemoveListener(OnInputChanged);
+        }
+    }
+
+    private void OnInputChanged(string value)
+    {
+        // 어느 칸이 바뀌든 두 칸을 다시 검사한다.
+        RefreshValidation();
+    }
+
+    private void RefreshValidation()
+    {
+        // 두 칸의 지금 글자를 읽는다.
+        string email = _emailInput.text;
+        string password = _passwordInput.text;
+
+        // 글자를 친 칸만 명세에 물어 틀린 곳의 안내문을 고른다(이메일을 먼저 본다).
+        if (!string.IsNullOrEmpty(email) && !_emailSpecification.IsSatisfiedBy(email))
+        {
+            _messageText.text = _emailSpecification.ErrorMessage;
+        }
+        else if (!string.IsNullOrEmpty(password) && !_passwordSpecification.IsSatisfiedBy(password))
+        {
+            _messageText.text = _passwordSpecification.ErrorMessage;
+        }
+        else
+        {
+            _messageText.text = string.Empty;
+        }
+
+        // 불러오는 중이 아니고 유스케이스가 할 수 있다고 할 때만 버튼을 누를 수 있게 한다.
+        _loginButton.interactable = !_isLoading && _logInOrRegisterUseCase.CanExecute(email, password);
     }
 
     private void OnLoginButtonClicked()
@@ -57,9 +107,14 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
+        // 두 칸이 명세를 지키지 않으면 하지 않는다.
+        if (!_logInOrRegisterUseCase.CanExecute(_emailInput.text, _passwordInput.text))
+        {
+            return;
+        }
+
         // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인을 한다.
-        LogInOrRegisterUseCase useCase = new LogInOrRegisterUseCase();
-        AuthResult result = useCase.Execute(_emailInput.text, _passwordInput.text);
+        AuthResult result = _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
 
         // 실패하면 이유를 안내 글에 보여 주고 끝낸다.
         if (!result.IsSuccess)

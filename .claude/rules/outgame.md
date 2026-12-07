@@ -26,6 +26,7 @@ paths:
 
 - 위에서 아래로만 참조한다: Presentation → UseCase → Manager → Domain, Repository → Domain. 아래 계층은 위 계층을 알지 못한다.
 - Presentation은 UseCase를 거치는 것이 기본이다. 예외로 값을 읽고 변경 이벤트를 구독하는 일은 Manager를 바로 쓰고, 이때 엔티티는 읽기 전용 약속(`IReadOnly...`)으로만 받는다.
+- 예외로 입력 칸의 안내문은 Presentation이 Domain의 명세에 바로 묻고 그 `ErrorMessage`를 보여 준다. 버튼을 켜고 끄는 일은 그대로 UseCase의 `CanExecute`로 정한다.
 - 인게임(`Assets/01_Script/Ingame`)도 아웃게임을 Manager로만 읽고 바꾼다. Domain의 값 객체는 인자로 주고받을 수 있다.
 - 예외로 Manager는 자기 도메인의 Repository 구현을 `OnAwake`에서 만든다. 만든 뒤에는 Domain의 약속 타입으로만 들고 쓴다.
 - 예외로 Domain은 다른 도메인의 Domain 값(값 객체, 종류 enum)을 쓸 수 있다. Manager·UseCase·Repository는 쓰지 않는다.
