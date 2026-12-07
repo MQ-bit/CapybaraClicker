@@ -25,6 +25,8 @@
     <!-- DOTween 본체와, Plugins 아래 DOTween 모듈(확장 메서드)이 컴파일되는 firstpass 어셈블리 -->
     <Reference Include="$(ProjectRoot)Assets\Plugins\Demigiant\DOTween\DOTween.dll" Private="false" />
     <Reference Include="$(ProjectRoot)Library\ScriptAssemblies\Assembly-CSharp-firstpass.dll" Private="false" />
+    <!-- Tests/Editor의 EditMode 테스트가 쓰는 NUnit. 폴더 이름의 @뒤는 패키지 버전마다 바뀌어 와일드카드로 찾는다 -->
+    <Reference Include="$(ProjectRoot)Library\PackageCache\com.unity.ext.nunit@*\net40\unity-custom\nunit.framework.dll" Private="false" />
   </ItemGroup>
 
 </Project>
