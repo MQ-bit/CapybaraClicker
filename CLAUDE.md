@@ -118,7 +118,7 @@ Unity에서 더 지키는 것:
 - 코드를 고친 뒤에는 Console에 컴파일 오류가 없는지 확인한다.
 - C# 파일을 만들거나 고친 뒤에는 `dotnet format Tools/Lint/Lint.csproj --verify-no-changes --severity warn`을 돌려 통과시킨다.
 - `4.Domain`이나 명세 코드를 고친 뒤에는 EditMode 테스트를 돌려 모두 통과해야 끝난 것이다. 테스트가 실패하면 테스트를 고치지 말고 어떤 테스트가 왜 실패했는지 알린다.
-- 테스트는 `Assets/01_Script/Tests/Editor`에 둔다.
+- 자동 테스트는 EditMode만 쓰고 `Assets/01_Script/Tests/Editor`에 둔다. PlayMode 테스트는 쓰지 않으며, EditMode로 확인할 수 없는 것은 Play에서 확인한다.
 
 ## TDD 이슈 사이클
 
