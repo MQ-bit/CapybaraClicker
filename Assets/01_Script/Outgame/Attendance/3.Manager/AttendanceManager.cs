@@ -18,7 +18,10 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     private Attendance _attendance;
 
-    // 출석 상태가 바뀌면 바뀐 뒤의 출석을 담아 호출되는 이벤트. 앱 복귀 때의 발행은 이슈 4에서 붙인다.
+    // 마지막으로 확인한 「오늘 받을 수 있는가」. 앱 복귀 때 이 값과 비교해 달라졌을 때만 알린다(ADR-5).
+    private bool _lastCanClaim;
+
+    // 출석 상태가 바뀌거나 앱 복귀 때 받을 수 있는 상태가 달라지면 바뀐 뒤의 출석을 담아 호출되는 이벤트.
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
 
     public IReadOnlyAttendance Current => _attendance;
@@ -46,9 +49,32 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
         // 바뀐 두 값을 함께 저장한다. 저장소가 없으면(로그인하지 않음) 건너뛴다.
         _repository?.Save(_attendance);
 
+        // 방금 받았으니 오늘은 더 받을 수 없다. 같은 날 앱 복귀 때 다시 알리지 않게 기억해 둔다.
+        _lastCanClaim = false;
+
         // 바뀐 뒤의 출석을 구독자에게 알린다.
         OnAttendanceChanged?.Invoke(_attendance);
         return true;
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 앱이 뒤로 갈 때나 아직 출석을 불러오기 전이면 할 일이 없다.
+        if (!hasFocus || _attendance == null)
+        {
+            return;
+        }
+
+        // 오늘 날짜로 다시 판정해 받을 수 있는 상태가 그대로면 알리지 않는다(시작 때, 같은 날, Game 뷰 포커스).
+        bool canClaim = CanClaim;
+        if (canClaim == _lastCanClaim)
+        {
+            return;
+        }
+
+        // 달라졌으면 기억하고 구독자에게 한 번 알린다.
+        _lastCanClaim = canClaim;
+        OnAttendanceChanged?.Invoke(_attendance);
     }
 
     protected override void OnAwake()
@@ -78,5 +104,8 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
         // 저장된 출석을 불러온다. 저장소가 없으면 씬이 바뀌기 전까지 읽을 수 있게 0칸으로 둔다.
         _attendance = _repository != null ? _repository.Load() : new Attendance();
+
+        // 앱 복귀 때 비교할 처음 값으로 지금 받을 수 있는지를 기억한다.
+        _lastCanClaim = CanClaim;
     }
 }
