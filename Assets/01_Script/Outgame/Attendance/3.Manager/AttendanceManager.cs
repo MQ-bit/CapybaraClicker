@@ -18,7 +18,7 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
 
     private Attendance _attendance;
 
-    // 출석 상태가 바뀌면 바뀐 뒤의 출석을 담아 호출되는 이벤트. 발행은 이슈 2·4에서 붙인다.
+    // 출석 상태가 바뀌면 바뀐 뒤의 출석을 담아 호출되는 이벤트. 앱 복귀 때의 발행은 이슈 4에서 붙인다.
     public event Action<IReadOnlyAttendance> OnAttendanceChanged;
 
     public IReadOnlyAttendance Current => _attendance;
@@ -33,6 +33,22 @@ public class AttendanceManager : SingletonBehaviour<AttendanceManager>
     {
         // 보상 표에서 그 일차의 보상을 읽는다.
         return _rewardTable.GetReward(day);
+    }
+
+    public bool TryClaim()
+    {
+        // 오늘 날짜를 한 번만 읽어 수령한다(ADR-4). 오늘 이미 받았으면 알리지 않고 끝낸다.
+        if (!_attendance.TryClaim(_dateProvider.Today))
+        {
+            return false;
+        }
+
+        // 바뀐 두 값을 함께 저장한다. 저장소가 없으면(로그인하지 않음) 건너뛴다.
+        _repository?.Save(_attendance);
+
+        // 바뀐 뒤의 출석을 구독자에게 알린다.
+        OnAttendanceChanged?.Invoke(_attendance);
+        return true;
     }
 
     protected override void OnAwake()

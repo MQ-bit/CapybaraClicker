@@ -1,6 +1,6 @@
 using System;
 
-// 출석 상태 하나(받은 칸 수, 마지막 수령 날짜)와 읽기 규칙을 가진 엔티티. 규칙은 오늘 날짜를 인자로 받는다.
+// 출석 상태 하나(받은 칸 수, 마지막 수령 날짜)와 읽기·수령 규칙을 가진 엔티티. 규칙은 오늘 날짜를 인자로 받는다.
 public class Attendance : IReadOnlyAttendance
 {
     // 한 바퀴의 칸 수.
@@ -51,5 +51,20 @@ public class Attendance : IReadOnlyAttendance
 
         // 그 밖에는 받은 칸 수가 체크로 보일 칸 수다.
         return ClaimedCount;
+    }
+
+    public bool TryClaim(DateTime today)
+    {
+        // 오늘 받을 칸이 없으면(오늘 이미 받았으면) 받지 않는다.
+        int? claimableDay = GetClaimableDay(today);
+        if (claimableDay == null)
+        {
+            return false;
+        }
+
+        // 오늘 받을 칸까지 받은 것으로 하고, 마지막 수령 날짜를 오늘(시각은 버린다)로 바꾼다.
+        ClaimedCount = claimableDay.Value;
+        LastClaimDate = today.Date;
+        return true;
     }
 }

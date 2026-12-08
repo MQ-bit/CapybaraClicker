@@ -307,4 +307,22 @@ public class AttendanceRewardTableTests
         Assert.That(errors, Has.Some.Contains("항목 수"));
         Assert.That(errors, Has.Some.Contains("1일차"));
     }
+
+    [Test]
+    public void GetReward_1부터_7일차_수량이_골드_1부터_7로_모두_다른_표에서_3칸이고_마지막_수령이_어제인_출석의_오늘_받을_칸으로_읽으면_골드_4다()
+    {
+        // 준비: 칸마다 수량이 다른 표와 3칸을 어제 받은 출석을 만든다.
+        AttendanceRewardTableSO table = CreateTable(
+            (CurrencyType.Gold, 1), (CurrencyType.Gold, 2), (CurrencyType.Gold, 3),
+            (CurrencyType.Gold, 4), (CurrencyType.Gold, 5), (CurrencyType.Gold, 6),
+            (CurrencyType.Gold, 7));
+        DateTime today = new DateTime(2026, 1, 15);
+        Attendance attendance = new Attendance(3, today.AddDays(-1));
+
+        // 실행: 수령 전에 오늘 받을 칸의 보상을 읽는다.
+        Currency reward = table.GetReward(attendance.GetClaimableDay(today).Value);
+
+        // 확인: 4일차 보상인 골드 4여야 한다.
+        Assert.That(reward, Is.EqualTo(new Currency(CurrencyType.Gold, 4)));
+    }
 }
