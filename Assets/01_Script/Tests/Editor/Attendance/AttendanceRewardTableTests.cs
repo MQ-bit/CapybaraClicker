@@ -325,4 +325,35 @@ public class AttendanceRewardTableTests
         // 확인: 4일차 보상인 골드 4여야 한다.
         Assert.That(reward, Is.EqualTo(new Currency(CurrencyType.Gold, 4)));
     }
+
+    [Test]
+    public void 에셋에서_2칸이고_마지막_수령이_어제인_출석의_오늘_받을_칸으로_읽으면_젬_5다()
+    {
+        // 준비: 실제 보상 표 에셋과 2칸을 어제 받은 출석을 만든다.
+        AttendanceRewardTableSO table = LoadAsset();
+        DateTime today = new DateTime(2026, 1, 15);
+        Attendance attendance = new Attendance(2, today.AddDays(-1));
+
+        // 실행: 수령 전에 오늘 받을 칸의 보상을 읽는다.
+        Currency reward = table.GetReward(attendance.GetClaimableDay(today).Value);
+
+        // 확인: 3일차 보상인 젬 5여야 한다.
+        Assert.That(reward, Is.EqualTo(new Currency(CurrencyType.Gem, 5)));
+    }
+
+    [Test]
+    public void 에셋에서_2칸이고_마지막_수령이_어제인_출석을_오늘_수령한_뒤_내일_받을_칸으로_읽으면_골드_100이다()
+    {
+        // 준비: 실제 보상 표 에셋과 2칸을 어제 받은 출석을 만들고 오늘 수령한다.
+        AttendanceRewardTableSO table = LoadAsset();
+        DateTime today = new DateTime(2026, 1, 15);
+        Attendance attendance = new Attendance(2, today.AddDays(-1));
+        attendance.TryClaim(today);
+
+        // 실행: 내일 받을 칸의 보상을 읽는다.
+        Currency reward = table.GetReward(attendance.GetClaimableDay(today.AddDays(1)).Value);
+
+        // 확인: 4일차 보상인 골드 100이어야 한다.
+        Assert.That(reward, Is.EqualTo(new Currency(CurrencyType.Gold, 100)));
+    }
 }

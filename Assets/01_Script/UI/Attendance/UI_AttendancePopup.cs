@@ -133,12 +133,19 @@ public class UI_AttendancePopup : MonoBehaviour
         coinColor.a = 1f;
         coin.color = coinColor;
 
-        // 오늘 받을 칸이면 Highlight와 ReadyBg를 켜고, 아니면 Highlight를 끈다.
+        // 오늘 받을 칸이면 Highlight와 받을 수 있는 배경을 켜고, 아니면 Highlight를 끈다.
         Transform highlight = slot.Find("Highlight");
         highlight.gameObject.SetActive(isReady);
         if (isReady)
         {
-            highlight.Find("ReadyBg").gameObject.SetActive(true);
+            // 1~6일차 칸의 배경은 ReadyBg이고, 가로로 넓은 7일차 칸의 배경은 ReadyGlow라서 이름이 다르다.
+            Transform readyBg = highlight.Find("ReadyBg");
+            if (readyBg == null)
+            {
+                readyBg = highlight.Find("ReadyGlow");
+            }
+
+            readyBg.gameObject.SetActive(true);
         }
 
         // 받은 칸이면 Check와 DoneCover를 켜고, 아니면 Check를 끈다.
