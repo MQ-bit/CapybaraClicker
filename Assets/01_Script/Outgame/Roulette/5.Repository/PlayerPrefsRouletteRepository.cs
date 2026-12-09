@@ -34,13 +34,23 @@ public class PlayerPrefsRouletteRepository : IRouletteRepository
         int spinCount = PlayerPrefs.GetInt(GetKey(SpinCountKey), 0);
         string savedDate = PlayerPrefs.GetString(GetKey(LastSpinDateKey), string.Empty);
 
-        // 날짜 글자가 없으면 날짜 없음, 있으면 yyyy-MM-dd로 읽는다. 깨진 값 처리는 이슈 4에서 더한다.
-        DateTime? lastSpinDate = savedDate.Length == 0
-            ? (DateTime?)null
-            : DateTime.ParseExact(savedDate, DateFormat, CultureInfo.InvariantCulture);
+        // 날짜 글자가 있으면 yyyy-MM-dd로 읽어 보고, 읽지 못하면 깨진 날짜로 본다.
+        bool hasDate = savedDate.Length > 0;
+        DateTime parsedDate = default;
+        bool isDateBroken = hasDate && !DateTime.TryParseExact(savedDate, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out parsedDate);
+
+        // 횟수가 0~하루 횟수 밖이거나, 0회인데 날짜가 있거나 1회 이상인데 날짜가 없으면 깨진 값이다.
+        bool isOutOfRange = spinCount < 0 || spinCount > _dailySpinCount;
+        bool isMismatched = spinCount == 0 ? hasDate : !hasDate;
+
+        // 하나라도 깨졌으면 둘 다 처음 상태(0회, 날짜 없음)로 돌린다.
+        if (isDateBroken || isOutOfRange || isMismatched)
+        {
+            return new Roulette(_dailySpinCount);
+        }
 
         // 읽은 값으로 룰렛 상태를 만든다.
-        return new Roulette(_dailySpinCount, spinCount, lastSpinDate);
+        return new Roulette(_dailySpinCount, spinCount, hasDate ? parsedDate : (DateTime?)null);
     }
 
     public void Save(IReadOnlyRoulette roulette)

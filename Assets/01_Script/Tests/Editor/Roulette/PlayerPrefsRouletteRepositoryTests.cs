@@ -172,4 +172,84 @@ public class PlayerPrefsRouletteRepositoryTests
         // 실행과 확인: null을 저장하면 인자 null 예외가 나야 한다.
         Assert.Throws<ArgumentNullException>(() => repository.Save(null));
     }
+
+    [Test]
+    public void 하루_횟수_3에_3회와_20260305가_저장돼_있으면_3회와_20260305를_돌려준다()
+    {
+        // 준비: 하루 횟수와 같은 3회와 날짜를 저장 키에 바로 적는다.
+        WriteRawValues(3, "2026-03-05");
+
+        // 실행: 불러온다.
+        Roulette roulette = new PlayerPrefsRouletteRepository(Email, DailySpinCount).Load();
+
+        // 확인: 경계값은 깨진 값이 아니므로 그대로 돌아와야 한다.
+        Assert.That(roulette.SpinCount, Is.EqualTo(3));
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(SavedDate));
+    }
+
+    [TestCase(-1)]
+    [TestCase(4)]
+    public void 날짜_20260305와_함께_저장된_횟수가_마이너스_1_또는_4이면_0회와_날짜_없음을_돌려준다(int spinCount)
+    {
+        // 준비: 범위 밖 횟수와 정상 날짜를 저장 키에 바로 적는다.
+        WriteRawValues(spinCount, "2026-03-05");
+
+        // 실행: 불러온다.
+        Roulette roulette = new PlayerPrefsRouletteRepository(Email, DailySpinCount).Load();
+
+        // 확인: 횟수만 깨져도 둘 다 처음 상태여야 한다.
+        Assert.That(roulette.SpinCount, Is.EqualTo(0));
+        Assert.That(roulette.LastSpinDate, Is.Null);
+    }
+
+    [TestCase("abc")]
+    [TestCase("2026-13-45")]
+    public void Load_2회와_함께_저장된_날짜_글자가_abc_또는_20261345이면_0회와_날짜_없음을_돌려준다(string savedDate)
+    {
+        // 준비: 정상 횟수와 읽을 수 없는 날짜 글자를 저장 키에 바로 적는다.
+        WriteRawValues(2, savedDate);
+
+        // 실행: 불러온다.
+        Roulette roulette = new PlayerPrefsRouletteRepository(Email, DailySpinCount).Load();
+
+        // 확인: 날짜만 깨져도 둘 다 처음 상태여야 한다.
+        Assert.That(roulette.SpinCount, Is.EqualTo(0));
+        Assert.That(roulette.LastSpinDate, Is.Null);
+    }
+
+    [Test]
+    public void Load_0회인데_날짜_20260305가_저장돼_있으면_0회와_날짜_없음을_돌려준다()
+    {
+        // 준비: 0회와 날짜를 저장 키에 바로 적는다.
+        WriteRawValues(0, "2026-03-05");
+
+        // 실행: 불러온다.
+        Roulette roulette = new PlayerPrefsRouletteRepository(Email, DailySpinCount).Load();
+
+        // 확인: 처음 상태여야 한다.
+        Assert.That(roulette.SpinCount, Is.EqualTo(0));
+        Assert.That(roulette.LastSpinDate, Is.Null);
+    }
+
+    [Test]
+    public void Load_2회인데_날짜_글자가_비어_있으면_0회와_날짜_없음을_돌려준다()
+    {
+        // 준비: 2회와 빈 날짜 글자를 저장 키에 바로 적는다.
+        WriteRawValues(2, string.Empty);
+
+        // 실행: 불러온다.
+        Roulette roulette = new PlayerPrefsRouletteRepository(Email, DailySpinCount).Load();
+
+        // 확인: 처음 상태여야 한다.
+        Assert.That(roulette.SpinCount, Is.EqualTo(0));
+        Assert.That(roulette.LastSpinDate, Is.Null);
+    }
+
+    // 저장소를 거치지 않고 깨진 값을 그대로 넣으려고 PlayerPrefs 키에 직접 적는다.
+    private static void WriteRawValues(int spinCount, string savedDate)
+    {
+        PlayerPrefs.SetInt(Email + "_Roulette_SpinCount", spinCount);
+        PlayerPrefs.SetString(Email + "_Roulette_LastSpinDate", savedDate);
+        PlayerPrefs.Save();
+    }
 }
