@@ -43,6 +43,23 @@ public class PlayerPrefsRouletteRepository : IRouletteRepository
         return new Roulette(_dailySpinCount, spinCount, lastSpinDate);
     }
 
+    public void Save(IReadOnlyRoulette roulette)
+    {
+        // 저장할 룰렛이 없으면 저장할 수 없다.
+        if (roulette == null)
+        {
+            throw new ArgumentNullException(nameof(roulette), "저장할 룰렛이 비어 있습니다.");
+        }
+
+        // 날짜는 기기 언어와 상관없이 다시 같은 값으로 읽히는 yyyy-MM-dd 글자로 바꾼다. 날짜가 없으면 빈 글자다.
+        string savedDate = roulette.LastSpinDate?.ToString(DateFormat, CultureInfo.InvariantCulture) ?? string.Empty;
+
+        // 두 값을 함께 적고 디스크에 쓴다.
+        PlayerPrefs.SetInt(GetKey(SpinCountKey), roulette.SpinCount);
+        PlayerPrefs.SetString(GetKey(LastSpinDateKey), savedDate);
+        PlayerPrefs.Save();
+    }
+
     // 계정마다 다른 PlayerPrefs 키({이메일}_Roulette_...)를 만드는 유일한 곳.
     private string GetKey(string name)
     {

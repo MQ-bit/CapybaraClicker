@@ -227,4 +227,127 @@ public class RouletteTests
         // 확인: 오늘이 아니니 3이어야 한다.
         Assert.That(remaining, Is.EqualTo(3));
     }
+
+    [Test]
+    public void 하루_횟수_3이고_처음_상태에서_오늘_날짜로_돌리면_true를_돌려준다()
+    {
+        // 준비: 하루 횟수 3인 처음 상태를 만든다.
+        Roulette roulette = new Roulette(3);
+
+        // 실행: 오늘 날짜로 돌린다.
+        bool result = roulette.TrySpin(Today);
+
+        // 확인: 성공해야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void 하루_횟수_3이고_처음_상태에서_오늘_날짜로_돌리면_오늘_1회_마지막_날짜_오늘_남은_횟수_2가_된다()
+    {
+        // 준비: 하루 횟수 3인 처음 상태를 만든다.
+        Roulette roulette = new Roulette(3);
+
+        // 실행: 오늘 날짜로 돌린다.
+        roulette.TrySpin(Today);
+
+        // 확인: 오늘 1회, 마지막 날짜 오늘, 남은 횟수 2여야 한다.
+        Assert.That(roulette.GetTodaySpinCount(Today), Is.EqualTo(1));
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(Today));
+        Assert.That(roulette.GetRemainingCount(Today), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void 하루_횟수_3에_2회이고_마지막_날짜가_오늘일_때_돌리면_true를_돌려준다()
+    {
+        // 준비: 오늘 2회 돌린 상태를 만든다.
+        Roulette roulette = new Roulette(3, 2, Today);
+
+        // 실행: 한 번 더 돌린다.
+        bool result = roulette.TrySpin(Today);
+
+        // 확인: 마지막 한 번이 남았으니 성공해야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void 하루_횟수_3에_2회이고_마지막_날짜가_오늘일_때_돌리면_오늘_3회_남은_횟수_0_돌릴_수_없음이_된다()
+    {
+        // 준비: 오늘 2회 돌린 상태를 만든다.
+        Roulette roulette = new Roulette(3, 2, Today);
+
+        // 실행: 한 번 더 돌린다.
+        roulette.TrySpin(Today);
+
+        // 확인: 오늘 3회, 남은 횟수 0이고 더 돌릴 수 없어야 한다.
+        Assert.That(roulette.GetTodaySpinCount(Today), Is.EqualTo(3));
+        Assert.That(roulette.GetRemainingCount(Today), Is.EqualTo(0));
+        Assert.That(roulette.CanSpin(Today), Is.False);
+    }
+
+    [Test]
+    public void TrySpin_3회이고_마지막_날짜가_어제일_때_오늘_날짜로_돌리면_true를_돌려준다()
+    {
+        // 준비: 어제 3회 돌린 상태를 만든다.
+        Roulette roulette = new Roulette(DailySpinCount, 3, Yesterday);
+
+        // 실행: 오늘 날짜로 돌린다.
+        bool result = roulette.TrySpin(Today);
+
+        // 확인: 날짜가 바뀌었으니 성공해야 한다.
+        Assert.That(result, Is.True);
+    }
+
+    [Test]
+    public void TrySpin_3회이고_마지막_날짜가_어제일_때_오늘_날짜로_돌리면_오늘_1회_마지막_날짜_오늘이_된다()
+    {
+        // 준비: 어제 3회 돌린 상태를 만든다.
+        Roulette roulette = new Roulette(DailySpinCount, 3, Yesterday);
+
+        // 실행: 오늘 날짜로 돌린다.
+        roulette.TrySpin(Today);
+
+        // 확인: 새 날의 첫 번째라 오늘 1회, 마지막 날짜는 오늘이어야 한다.
+        Assert.That(roulette.GetTodaySpinCount(Today), Is.EqualTo(1));
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 처음_상태에서_오늘_15시로_돌리면_마지막_날짜는_시각_없는_오늘이다()
+    {
+        // 준비: 처음 상태를 만든다.
+        Roulette roulette = new Roulette(DailySpinCount);
+
+        // 실행: 오늘 15시로 돌린다.
+        roulette.TrySpin(Today.AddHours(15));
+
+        // 확인: 마지막 날짜는 시각을 버린 오늘이어야 한다.
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(Today));
+    }
+
+    [Test]
+    public void 하루_횟수_3에_3회이고_마지막_날짜가_오늘일_때_다시_돌리면_false를_돌려준다()
+    {
+        // 준비: 오늘 3회를 다 돌린 상태를 만든다.
+        Roulette roulette = new Roulette(3, 3, Today);
+
+        // 실행: 다시 돌린다.
+        bool result = roulette.TrySpin(Today);
+
+        // 확인: 남은 횟수가 없으니 거부되어야 한다.
+        Assert.That(result, Is.False);
+    }
+
+    [Test]
+    public void 하루_횟수_3에_3회이고_마지막_날짜가_오늘일_때_다시_돌리면_3회와_마지막_날짜가_그대로다()
+    {
+        // 준비: 오늘 3회를 다 돌린 상태를 만든다.
+        Roulette roulette = new Roulette(3, 3, Today);
+
+        // 실행: 다시 돌린다.
+        roulette.TrySpin(Today);
+
+        // 확인: 거부되었으니 3회와 마지막 날짜가 그대로여야 한다.
+        Assert.That(roulette.SpinCount, Is.EqualTo(3));
+        Assert.That(roulette.LastSpinDate, Is.EqualTo(Today));
+    }
 }

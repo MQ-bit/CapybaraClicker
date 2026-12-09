@@ -46,4 +46,18 @@ public class Roulette : IReadOnlyRoulette
         // 오늘 남은 횟수가 한 번이라도 있으면 돌릴 수 있다.
         return GetRemainingCount(today) > 0;
     }
+
+    public bool TrySpin(DateTime today)
+    {
+        // 오늘 남은 횟수가 없으면 아무것도 바꾸지 않고 거부한다.
+        if (!CanSpin(today))
+        {
+            return false;
+        }
+
+        // 오늘 돌린 횟수에 한 번을 더하고, 마지막으로 돌린 날짜를 오늘(시각은 버린다)로 바꾼다.
+        SpinCount = GetTodaySpinCount(today) + 1;
+        LastSpinDate = today.Date;
+        return true;
+    }
 }

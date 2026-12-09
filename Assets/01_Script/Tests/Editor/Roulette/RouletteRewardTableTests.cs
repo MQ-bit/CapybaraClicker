@@ -218,4 +218,52 @@ public class RouletteRewardTableTests
         Assert.That(errors, Has.Count.EqualTo(1));
         Assert.That(errors[0], Does.Contain("연결"));
     }
+
+    [Test]
+    public void 가중치가_35_25_20_12_6_2인_표면_100이다()
+    {
+        // 준비: 정의서 3장의 여섯 줄로 표를 만든다.
+        RouletteRewardTableSO table = CreateTable(3, ValidRewards());
+
+        // 실행: 가중치 합을 읽는다.
+        int totalWeight = table.TotalWeight;
+
+        // 확인: 35 + 25 + 20 + 12 + 6 + 2 = 100이어야 한다.
+        Assert.That(totalWeight, Is.EqualTo(100));
+    }
+
+    [TestCase(0, 0)]
+    [TestCase(34, 0)]
+    [TestCase(35, 1)]
+    [TestCase(59, 1)]
+    [TestCase(60, 2)]
+    [TestCase(79, 2)]
+    [TestCase(80, 3)]
+    [TestCase(91, 3)]
+    [TestCase(92, 4)]
+    [TestCase(97, 4)]
+    [TestCase(98, 5)]
+    [TestCase(99, 5)]
+    public void 가중치_35_25_20_12_6_2인_표에서_굴린_값_0_34_35_59_60_79_80_91_92_97_98_99면_칸_0_0_1_1_2_2_3_3_4_4_5_5다(int roll, int expectedSlice)
+    {
+        // 준비: 정의서 3장의 여섯 줄로 표를 만든다.
+        RouletteRewardTableSO table = CreateTable(3, ValidRewards());
+
+        // 실행: 굴린 값으로 칸을 고른다.
+        int slice = table.PickSlice(roll);
+
+        // 확인: 누적 가중치 구간의 칸이어야 한다.
+        Assert.That(slice, Is.EqualTo(expectedSlice));
+    }
+
+    [TestCase(-1)]
+    [TestCase(100)]
+    public void 굴린_값_마이너스_1_또는_100이면_ArgumentOutOfRangeException을_던진다(int roll)
+    {
+        // 준비: 가중치 합이 100인 표를 만든다.
+        RouletteRewardTableSO table = CreateTable(3, ValidRewards());
+
+        // 실행과 확인: 0~99 밖의 굴린 값이면 범위 예외가 나야 한다.
+        Assert.Throws<ArgumentOutOfRangeException>(() => table.PickSlice(roll));
+    }
 }

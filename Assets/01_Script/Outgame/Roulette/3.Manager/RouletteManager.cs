@@ -15,6 +15,15 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
 
     private Roulette _roulette;
 
+    // 로그인한 계정의 저장소. 로그인하지 않았으면 null이라 저장을 건너뛴다.
+    private IRouletteRepository _repository;
+
+    // 룰렛 상태가 바뀌면 바뀐 뒤의 룰렛을 담아 호출되는 이벤트.
+    public event Action<IReadOnlyRoulette> OnRouletteChanged;
+
+    // 돌린 칸 번호(0~5)를 담아 호출되는 이벤트. 화면이 이 칸으로 판을 돌린다(ADR-5).
+    public event Action<int> OnSpun;
+
     public IReadOnlyRoulette Current => _roulette;
 
     public int DailySpinCount => _roulette.DailySpinCount;
@@ -27,6 +36,27 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     {
         // 보상 표에서 그 칸의 보상을 읽는다.
         return _rewardTable.GetReward(slice);
+    }
+
+    public bool TrySpin(out int slice)
+    {
+        // 오늘 날짜를 한 번만 읽어 횟수를 기록한다(ADR-4). 오늘 돌릴 수 없으면 칸 없이 끝낸다.
+        slice = -1;
+        if (!_roulette.TrySpin(_dateProvider.Today))
+        {
+            return false;
+        }
+
+        // 가중치 합 안에서 굴린 값으로 칸을 고른다(ADR-1).
+        slice = _rewardTable.PickSlice(UnityEngine.Random.Range(0, _rewardTable.TotalWeight));
+
+        // 바뀐 두 값을 함께 저장한다. 저장소가 없으면(로그인하지 않음) 건너뛴다.
+        _repository?.Save(_roulette);
+
+        // 상태 변경을 먼저 알린다. 반대 순서면 화면이 판을 돌리기 시작한 뒤 다시 그려 버튼을 켠다.
+        OnRouletteChanged?.Invoke(_roulette);
+        OnSpun?.Invoke(slice);
+        return true;
     }
 
     protected override void OnAwake()
@@ -54,7 +84,7 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         }
 
         // 로그인한 계정의 이메일로 저장소를 만들어 저장된 룰렛을 불러온다.
-        IRouletteRepository repository = new PlayerPrefsRouletteRepository(account.Email, _rewardTable.DailySpinCount);
-        _roulette = repository.Load();
+        _repository = new PlayerPrefsRouletteRepository(account.Email, _rewardTable.DailySpinCount);
+        _roulette = _repository.Load();
     }
 }
