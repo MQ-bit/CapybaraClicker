@@ -100,6 +100,12 @@ public class UI_RoulettePopup : MonoBehaviour
 
     private void OnRouletteChanged(IReadOnlyRoulette roulette)
     {
+        // 판이 도는 중이면 버튼을 켜지 않게 다시 그리지 않는다. 멈춘 뒤 ShowResult가 현재 값으로 다시 그린다(ADR-8).
+        if (_spinTween != null)
+        {
+            return;
+        }
+
         // 바뀐 남은 횟수로 다시 그린다.
         Refresh();
     }
@@ -124,14 +130,14 @@ public class UI_RoulettePopup : MonoBehaviour
 
     private void ShowResult(int slice)
     {
+        // 도는 동안 미룬 변경(예: 자정이 지남)까지 담아 현재 값으로 다시 그리고 닫기 버튼을 켠다.
+        _spinTween = null;
+        Refresh();
+        _closeButton.interactable = true;
+
         // 멈춘 칸의 보상으로 결과 문구를 보인다.
         Currency reward = RouletteManager.Instance.GetReward(slice);
         _messageText.text = $"{GetCurrencyName(reward.Type)} {reward.ToFormattedString()}개를 받았어요!";
-
-        // 두 버튼을 현재 값으로 다시 켠다.
-        _spinButton.interactable = _spinUseCase.CanExecute();
-        _closeButton.interactable = true;
-        _spinTween = null;
     }
 
     private void Refresh()

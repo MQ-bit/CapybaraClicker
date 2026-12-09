@@ -18,6 +18,9 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     // 로그인한 계정의 저장소. 로그인하지 않았으면 null이라 저장을 건너뛴다.
     private IRouletteRepository _repository;
 
+    // 마지막으로 알린 남은 횟수. 앱 복귀 때 이 값과 비교해 달라졌을 때만 알린다(ADR-6).
+    private int _lastRemainingCount;
+
     // 룰렛 상태가 바뀌면 바뀐 뒤의 룰렛을 담아 호출되는 이벤트.
     public event Action<IReadOnlyRoulette> OnRouletteChanged;
 
@@ -41,8 +44,9 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
     public bool TrySpin(out int slice)
     {
         // 오늘 날짜를 한 번만 읽어 횟수를 기록한다(ADR-4). 오늘 돌릴 수 없으면 칸 없이 끝낸다.
+        DateTime today = _dateProvider.Today;
         slice = -1;
-        if (!_roulette.TrySpin(_dateProvider.Today))
+        if (!_roulette.TrySpin(today))
         {
             return false;
         }
@@ -53,10 +57,33 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         // 바뀐 두 값을 함께 저장한다. 저장소가 없으면(로그인하지 않음) 건너뛴다.
         _repository?.Save(_roulette);
 
+        // 같은 날 앱 복귀 때 다시 알리지 않게 돌린 뒤의 남은 횟수를 기억해 둔다.
+        _lastRemainingCount = _roulette.GetRemainingCount(today);
+
         // 상태 변경을 먼저 알린다. 반대 순서면 화면이 판을 돌리기 시작한 뒤 다시 그려 버튼을 켠다.
         OnRouletteChanged?.Invoke(_roulette);
         OnSpun?.Invoke(slice);
         return true;
+    }
+
+    private void OnApplicationFocus(bool hasFocus)
+    {
+        // 앱이 뒤로 갈 때나 아직 룰렛을 불러오기 전이면 할 일이 없다.
+        if (!hasFocus || _roulette == null)
+        {
+            return;
+        }
+
+        // 오늘 날짜로 남은 횟수를 다시 계산해 마지막으로 알린 값과 같으면 알리지 않는다(시작 때, 같은 날, Game 뷰 포커스).
+        int remainingCount = RemainingCount;
+        if (remainingCount == _lastRemainingCount)
+        {
+            return;
+        }
+
+        // 달라졌으면 기억하고 구독자에게 한 번 알린다.
+        _lastRemainingCount = remainingCount;
+        OnRouletteChanged?.Invoke(_roulette);
     }
 
     protected override void OnAwake()
@@ -86,5 +113,8 @@ public class RouletteManager : SingletonBehaviour<RouletteManager>
         // 로그인한 계정의 이메일로 저장소를 만들어 저장된 룰렛을 불러온다.
         _repository = new PlayerPrefsRouletteRepository(account.Email, _rewardTable.DailySpinCount);
         _roulette = _repository.Load();
+
+        // 앱 복귀 때 비교할 처음 값으로 지금 남은 횟수를 기억한다.
+        _lastRemainingCount = RemainingCount;
     }
 }

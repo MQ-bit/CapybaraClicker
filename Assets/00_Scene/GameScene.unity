@@ -2139,6 +2139,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UI_RouletteButton
   _button: {fileID: 1577526275}
   _popup: {fileID: 1137196895}
+  _redDot: {fileID: 1577526277}
+--- !u!1 &1577526277 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6498864402261918104, guid: d9e9631170e8e42698c318b495952cd6, type: 3}
+  m_PrefabInstance: {fileID: 1577526272}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1661068975
 PrefabInstance:
   m_ObjectHideFlags: 0
