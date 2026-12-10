@@ -8,6 +8,7 @@ public class UI_AttendancePopup : MonoBehaviour
 {
     private const string ClaimableMessage = "오늘 출석 보상을 받으세요.";
     private const string ClaimedMessage = "오늘 보상을 받았어요. 내일 또 오세요!";
+    private const string NoRewardTableMessage = "보상 정보를 아직 받지 못했어요.";
 
     // 이번에 넣지 않는 수령 연출의 오브젝트 이름. 프리팹에 켜진 채로 있어 시작할 때 끈다.
     private static readonly string[] EffectNames = { "Confetti", "Sparkle", "FxGlow", "FxRays", "FxSparkle" };
@@ -98,34 +99,45 @@ public class UI_AttendancePopup : MonoBehaviour
         AttendanceManager manager = AttendanceManager.Instance;
         int checkedCount = manager.CheckedCount;
         int? claimableDay = manager.ClaimableDay;
+        bool hasRewardTable = manager.HasRewardTable;
         bool canClaim = _claimUseCase.CanExecute();
 
         // 7칸을 차례로 그린다.
         for (int i = 0; i < _slots.Length; i++)
         {
             int day = i + 1;
-            RefreshSlot(_slots[i], day, day <= checkedCount, claimableDay == day);
+            RefreshSlot(_slots[i], day, day <= checkedCount, claimableDay == day, hasRewardTable);
         }
 
-        // 받을 수 있는지에 따라 메시지와 수령 버튼을 맞춘다.
-        _messageText.text = canClaim ? ClaimableMessage : ClaimedMessage;
+        // 보상 표가 있는지와 받을 수 있는지에 따라 메시지와 수령 버튼을 맞춘다.
+        _messageText.text = !hasRewardTable ? NoRewardTableMessage : canClaim ? ClaimableMessage : ClaimedMessage;
         _claimButton.interactable = canClaim;
     }
 
-    private void RefreshSlot(Transform slot, int day, bool isChecked, bool isReady)
+    private void RefreshSlot(Transform slot, int day, bool isChecked, bool isReady, bool hasRewardTable)
     {
-        // 보상 표의 보상을 읽는다.
-        Currency reward = AttendanceManager.Instance.GetReward(day);
-
-        // 일차와 보상 글을 Day에 한 번에 적는다. Day는 Amount와 이어진 글(Linked)이라 둘째 줄은 Amount 칸에 이어서 그려진다.
-        slot.Find("Day").GetComponent<TextMeshProUGUI>().text = $"{day}일차\n+{reward.ToFormattedString()} {GetUnitName(reward.Type)}";
-
-        // 보상 종류에 맞는 재화 그림으로 바꾼다.
+        TextMeshProUGUI dayText = slot.Find("Day").GetComponent<TextMeshProUGUI>();
         Image coin = slot.Find("Coin").GetComponent<Image>();
-        Sprite icon = reward.Type == CurrencyType.Gold ? _goldIcon : _gemIcon;
-        if (icon != null)
+
+        if (hasRewardTable)
         {
-            coin.sprite = icon;
+            // 보상 표의 보상을 읽는다.
+            Currency reward = AttendanceManager.Instance.GetReward(day);
+
+            // 일차와 보상 글을 Day에 한 번에 적는다. Day는 Amount와 이어진 글(Linked)이라 둘째 줄은 Amount 칸에 이어서 그려진다.
+            dayText.text = $"{day}일차\n+{reward.ToFormattedString()} {GetUnitName(reward.Type)}";
+
+            // 보상 종류에 맞는 재화 그림으로 바꾼다.
+            Sprite icon = reward.Type == CurrencyType.Gold ? _goldIcon : _gemIcon;
+            if (icon != null)
+            {
+                coin.sprite = icon;
+            }
+        }
+        else
+        {
+            // 보상 표를 받기 전이면 일차만 적는다.
+            dayText.text = $"{day}일차";
         }
 
         // 동전을 또렷하게 맞춘다. 프리팹의 Slot1 동전만 알파가 0.52로 저장돼 있어 칸마다 어긋난다.
