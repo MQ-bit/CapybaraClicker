@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.Networking;
 
 // 인터넷 주소에서 글자를 받아 오는 연습 스크립트
-public class TextRequestTest : MonoBehaviour
+public class TextRequestPractice : MonoBehaviour
 {
     [SerializeField] private string _url = "https://www.google.com/humans.txt";
 
@@ -19,8 +19,6 @@ public class TextRequestTest : MonoBehaviour
 
         // 요청을 보내고 응답이 올 때까지 기다린다
         yield return request.SendWebRequest();
-
-
 
         // 실패했으면 이유를 남기고 끝낸다
         if (request.result != UnityWebRequest.Result.Success)
