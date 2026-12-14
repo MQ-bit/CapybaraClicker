@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Networking;
@@ -30,7 +29,8 @@ public class UI_Calculate : MonoBehaviour
         _divButton.onClick.AddListener(() => Calculate("div", "/"));
     }
 
-    private void Calculate(string operation, string symbol)
+    // onClick은 void 함수만 받으므로 async void는 이 버튼 입구에서만 쓴다.
+    private async void Calculate(string operation, string symbol)
     {
         // 두 칸이 정수가 아니면 서버에 보내지 않고 안내한다.
         if (!int.TryParse(_number1Input.text, out int number1) || !int.TryParse(_number2Input.text, out int number2))
@@ -39,12 +39,6 @@ public class UI_Calculate : MonoBehaviour
             return;
         }
 
-        // 계산은 서버에 맡기고 답을 기다린다.
-        StartCoroutine(RequestCalculation(operation, symbol, number1, number2));
-    }
-
-    private IEnumerator RequestCalculation(string operation, string symbol, int number1, int number2)
-    {
         // 기다리는 동안 버튼을 막아, 늦게 온 이전 답이 새 답을 덮지 않게 한다.
         SetButtonsInteractable(false);
         _resultText.text = "계산 중...";
@@ -52,7 +46,16 @@ public class UI_Calculate : MonoBehaviour
         // 연산 이름은 경로에, 두 수는 쿼리 매개변수로 붙여 GET 요청을 보낸다.
         string url = $"{_baseUrl}/calculate/{operation}?number1={number1}&number2={number2}";
         using UnityWebRequest request = UnityWebRequest.Get(url);
-        yield return request.SendWebRequest();
+
+        // 코루틴과 달리 async는 오브젝트가 사라져도 멈추지 않으므로, 사라지면 대기를 끊고 화면을 건드리지 않는다.
+        try
+        {
+            await Awaitable.FromAsyncOperation(request.SendWebRequest(), destroyCancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
 
         // 답이 왔으니 버튼을 다시 누를 수 있게 한다.
         SetButtonsInteractable(true);
@@ -61,7 +64,7 @@ public class UI_Calculate : MonoBehaviour
         if (request.result != UnityWebRequest.Result.Success)
         {
             _resultText.text = ToFailMessage(request);
-            yield break;
+            return;
         }
 
         // 받은 JSON에서 결과 숫자를 꺼내 식과 함께 보여 준다.
