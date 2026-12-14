@@ -67,9 +67,11 @@ public class UI_Calculate : MonoBehaviour
             return;
         }
 
-        // 받은 JSON에서 결과 숫자를 꺼내 식과 함께 보여 준다.
-        CalcResponse response = JsonUtility.FromJson<CalcResponse>(request.downloadHandler.text);
-        _resultText.text = $"{number1} {symbol} {number2} = {response.result}";
+        // JSON 글자를 CalculateResult 객체로 바꾼다.
+        CalculateResult calculateResult = JsonUtility.FromJson<CalculateResult>(request.downloadHandler.text);
+
+        // 객체의 필드로 값을 꺼내 식과 함께 보여 준다.
+        _resultText.text = $"{number1} {symbol} {number2} = {calculateResult.result}";
     }
 
     private void SetButtonsInteractable(bool interactable)
@@ -91,13 +93,6 @@ public class UI_Calculate : MonoBehaviour
 
         // 서버가 꺼져 있는 등 다른 실패는 Unity가 알려 준 이유를 쓴다.
         return $"계산하지 못했습니다: {request.error}";
-    }
-
-    // 서버의 성공 응답 {"result": 3.5}와 같은 모양. JsonUtility는 필드 이름으로 JSON 키를 맞추므로 이름을 바꾸면 안 된다.
-    [Serializable]
-    private class CalcResponse
-    {
-        public double result;
     }
 
     // 서버의 실패 응답 {"detail": "0으로 나눌 수 없습니다."}와 같은 모양.
