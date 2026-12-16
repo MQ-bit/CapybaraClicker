@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Cysharp.Threading.Tasks;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,15 +14,22 @@ public class UI_Login : MonoBehaviour
     // Unity는 장면 불러오기를 0.9까지 진행한 뒤 활성화하므로 이 값으로 나눠 0~1로 맞춘다.
     private const float LoadProgressMax = 0.9f;
 
+    // 서버에 닿지 못했을 때 다시 보내는 최대 횟수와, 다시 보내기 전에 쉬는 시간(초).
+    private const int MaxRetryCount = 3;
+    private const float RetryDelaySeconds = 1f;
+
     [SerializeField] private TMP_InputField _emailInput;
     [SerializeField] private TMP_InputField _passwordInput;
     [SerializeField] private TextMeshProUGUI _messageText;
     [SerializeField] private Button _loginButton;
 
     [SerializeField] private GameObject _loginPanel;
+    [SerializeField] private CanvasGroup _loginPanelGroup;
     [SerializeField] private GameObject _loadingPanel;
     [SerializeField] private Slider _progressSlider;
     [SerializeField] private TextMeshProUGUI _progressText;
+
+    [SerializeField] private UI_RestartPopup _restartPopup;
 
     private readonly ISpecification<string> _emailSpecification = new EmailSpecification();
     private readonly ISpecification<string> _passwordSpecification = new PasswordSpecification();
@@ -115,12 +123,18 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
-        // 답을 기다리는 동안 버튼을 다시 누르거나 입력 칸이 버튼을 다시 켜지 않게 한다.
-        _isLoading = true;
-        _loginButton.interactable = false;
+        // 답을 기다리는 동안 로그인 패널의 버튼과 입력 칸을 모두 막는다.
+        SetLoading(true);
 
-        // 두 칸의 글자를 유스케이스에 넘겨 가입 또는 로그인을 하고, 답을 기다린다.
-        AuthResult result = await _logInOrRegisterUseCase.Execute(_emailInput.text, _passwordInput.text);
+        // 두 칸의 글자로 가입 또는 로그인을 하고 답을 기다린다. 서버에 닿지 못했을 때만 다시 보낸다.
+        string email = _emailInput.text;
+        string password = _passwordInput.text;
+        AuthResult result = null;
+        bool isReached = await RetryAsync(async () =>
+        {
+            result = await _logInOrRegisterUseCase.Execute(email, password);
+            return result.FailReason != AuthFailReason.ServerError;
+        });
 
         // 기다리는 사이 Play를 멈추거나 씬이 바뀌어 화면이 사라졌으면 더 하지 않는다.
         if (this == null)
@@ -128,11 +142,17 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
-        // 실패하면 기다리는 사이 바뀐 글자로 버튼을 다시 맞추고, 이유를 안내 글에 보여 준다.
+        // 끝내 서버에 닿지 못했으면 게임을 다시 시작하라고 안내한다.
+        if (!isReached)
+        {
+            _restartPopup.Open();
+            return;
+        }
+
+        // 비밀번호가 틀린 것처럼 서버가 거절했으면 입력을 풀고 이유를 안내 글에 보여 준다.
         if (!result.IsSuccess)
         {
-            _isLoading = false;
-            RefreshValidation();
+            SetLoading(false);
             _messageText.text = ToFailMessage(result.FailReason);
             return;
         }
@@ -143,23 +163,7 @@ public class UI_Login : MonoBehaviour
         Debug.Log(message);
 
         // GameScene의 두 매니저가 Awake에서 바로 잔액과 레벨을 읽으므로, 씬을 열기 전에 진행 데이터를 받는다.
-        try
-        {
-            await PlayerDataManager.Instance.LoadAsync();
-        }
-        catch (InvalidOperationException exception)
-        {
-            // 받지 못하면 GameScene을 열지 않고 버튼을 다시 맞춘 뒤 안내 글을 보여 준다.
-            Debug.LogWarning(exception.Message);
-            if (this != null)
-            {
-                _isLoading = false;
-                RefreshValidation();
-                _messageText.text = "진행 데이터를 불러오지 못했습니다.";
-            }
-
-            return;
-        }
+        bool isLoaded = await RetryAsync(TryLoadPlayerDataAsync);
 
         // 기다리는 사이 Play를 멈추거나 씬이 바뀌어 화면이 사라졌으면 더 하지 않는다.
         if (this == null)
@@ -167,8 +171,69 @@ public class UI_Login : MonoBehaviour
             return;
         }
 
+        // 끝내 받지 못했으면 GameScene을 열지 않고 게임을 다시 시작하라고 안내한다.
+        if (!isLoaded)
+        {
+            _restartPopup.Open();
+            return;
+        }
+
         // 로딩 화면을 보이며 GameScene을 불러온다.
         StartCoroutine(LoadGameSceneRoutine());
+    }
+
+    private void SetLoading(bool isLoading)
+    {
+        // 답을 기다리는 동안에는 로그인 패널의 버튼과 입력 칸을 한꺼번에 막는다.
+        _isLoading = isLoading;
+        _loginPanelGroup.interactable = !isLoading;
+
+        // 로그인 버튼은 입력 검사 결과까지 함께 맞춘다.
+        RefreshValidation();
+    }
+
+    // 한 번 해 보고 실패하면 잠시 쉬었다가 최대 MaxRetryCount번 다시 한다. 끝내 실패했거나 화면이 사라졌으면 false다.
+    private async UniTask<bool> RetryAsync(Func<UniTask<bool>> tryOnce)
+    {
+        for (int retryCount = 0; ; retryCount++)
+        {
+            // 해 보고 성공하면 끝낸다.
+            if (await tryOnce())
+            {
+                return true;
+            }
+
+            // 다시 할 횟수를 다 썼거나 기다리는 사이 화면이 사라졌으면 그만둔다.
+            if (retryCount == MaxRetryCount || this == null)
+            {
+                return false;
+            }
+
+            // 다시 시도한다는 것을 안내 글에 보이고 잠시 쉰다.
+            _messageText.text = $"서버에 다시 연결하는 중입니다. ({retryCount + 1}/{MaxRetryCount})";
+            await UniTask.Delay(TimeSpan.FromSeconds(RetryDelaySeconds));
+
+            // 쉬는 사이 화면이 사라졌으면 그만둔다.
+            if (this == null)
+            {
+                return false;
+            }
+        }
+    }
+
+    private static async UniTask<bool> TryLoadPlayerDataAsync()
+    {
+        // 진행 데이터를 받아 보고, 받지 못하면 이유를 Console에 남긴다.
+        try
+        {
+            await PlayerDataManager.Instance.LoadAsync();
+            return true;
+        }
+        catch (InvalidOperationException exception)
+        {
+            Debug.LogWarning(exception.Message);
+            return false;
+        }
     }
 
     private IEnumerator LoadGameSceneRoutine()
