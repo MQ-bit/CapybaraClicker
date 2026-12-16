@@ -571,6 +571,50 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 110986723}
   m_CullTransparentMesh: 1
+--- !u!1 &173077977
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 173077979}
+  - component: {fileID: 173077978}
+  m_Layer: 0
+  m_Name: ServerApiTest
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &173077978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 173077977}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bda7ed0e19cbaf439346de662475727, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ServerApiTest
+--- !u!4 &173077979
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 173077977}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &219436173
 GameObject:
   m_ObjectHideFlags: 0
@@ -965,7 +1009,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &460957076
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2780,7 +2824,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 491044fc941afd542b05844382fd4907, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::UI_Calculate
-  _baseUrl: http://127.0.0.1:8000
   _number1Input: {fileID: 110986725}
   _number2Input: {fileID: 1195728121}
   _addButton: {fileID: 1597693641}
@@ -2987,3 +3030,4 @@ SceneRoots:
   - {fileID: 703315559}
   - {fileID: 581719935}
   - {fileID: 460957077}
+  - {fileID: 173077979}
