@@ -41,8 +41,8 @@ public class UpgradeManager : SingletonBehaviour<UpgradeManager>
         }
         else
         {
-            // 로그인한 계정의 이메일로 레벨을 저장하고 불러올 저장소를 만든다.
-            _repository = new PlayerPrefsUpgradeRepository(account.Email);
+            // 로그인할 때 서버에서 받아 둔 진행 데이터 저장소를 쓴다.
+            _repository = PlayerDataManager.Instance.UpgradeRepository;
         }
 
         // 표의 줄마다 저장된 레벨의 업그레이드를 만든다. 저장소가 없으면 씬이 바뀌기 전까지 읽을 수 있게 레벨 0으로 만든다.

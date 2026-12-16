@@ -26,8 +26,8 @@ public class CurrencyManager : SingletonBehaviour<CurrencyManager>
         }
         else
         {
-            // 로그인한 계정의 이메일로 저장소를 만든다.
-            _repository = new PlayerPrefsCurrencyRepository(account.Email);
+            // 로그인할 때 서버에서 받아 둔 진행 데이터 저장소를 쓴다.
+            _repository = PlayerDataManager.Instance.CurrencyRepository;
         }
 
         // 칸마다 저장된 잔액을 넣는다. 저장소가 없으면 씬이 바뀌기 전까지 다른 컴포넌트가 읽을 수 있게 0을 넣는다.

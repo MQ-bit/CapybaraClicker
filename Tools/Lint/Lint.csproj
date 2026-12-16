@@ -29,6 +29,8 @@
     <Reference Include="$(ProjectRoot)Assets\Packages\CsvHelper.*\lib\netstandard2.1\CsvHelper.dll" Private="false" />
     <!-- git 주소로 설치한 UniTask. 패키지 소스가 Unity에서 컴파일되어 ScriptAssemblies에 생긴다 -->
     <Reference Include="$(ProjectRoot)Library\ScriptAssemblies\UniTask.dll" Private="false" />
+    <!-- 딕셔너리를 JSON으로 바꾸는 Newtonsoft.Json. AOT 폴더에도 같은 이름의 DLL이 있어 Runtime 바로 아래 것만 고른다 -->
+    <Reference Include="$(ProjectRoot)Library\PackageCache\com.unity.nuget.newtonsoft-json@*\Runtime\Newtonsoft.Json.dll" Private="false" />
     <!-- Tests/Editor의 EditMode 테스트가 쓰는 NUnit. 폴더 이름의 @뒤는 패키지 버전마다 바뀌어 와일드카드로 찾는다 -->
     <Reference Include="$(ProjectRoot)Library\PackageCache\com.unity.ext.nunit@*\net40\unity-custom\nunit.framework.dll" Private="false" />
   </ItemGroup>
