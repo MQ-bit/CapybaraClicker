@@ -14,9 +14,9 @@ public class UI_Login : MonoBehaviour
     // Unity는 장면 불러오기를 0.9까지 진행한 뒤 활성화하므로 이 값으로 나눠 0~1로 맞춘다.
     private const float LoadProgressMax = 0.9f;
 
-    // 서버에 닿지 못했을 때 다시 보내는 최대 횟수와, 다시 보내기 전에 쉬는 시간(초).
+    // 서버에 닿지 못했을 때 다시 보내는 최대 횟수와, 첫 재시도 전에 쉬는 시간(초).
     private const int MaxRetryCount = 3;
-    private const float RetryDelaySeconds = 1f;
+    private const float FirstRetryDelaySeconds = 1f;
 
     [SerializeField] private TMP_InputField _emailInput;
     [SerializeField] private TMP_InputField _passwordInput;
@@ -209,9 +209,12 @@ public class UI_Login : MonoBehaviour
                 return false;
             }
 
-            // 다시 시도한다는 것을 안내 글에 보이고 잠시 쉰다.
+            // 다시 시도한다는 것을 안내 글에 보인다.
             _messageText.text = $"서버에 다시 연결하는 중입니다. ({retryCount + 1}/{MaxRetryCount})";
-            await UniTask.Delay(TimeSpan.FromSeconds(RetryDelaySeconds));
+
+            // 1초, 2초, 4초처럼 갈수록 길게 쉰다. 몰려서 실패한 서버에 모두가 같은 간격으로 다시 보내면 계속 몰리기 때문이다.
+            float delaySeconds = FirstRetryDelaySeconds * Mathf.Pow(2f, retryCount);
+            await UniTask.Delay(TimeSpan.FromSeconds(delaySeconds));
 
             // 쉬는 사이 화면이 사라졌으면 그만둔다.
             if (this == null)

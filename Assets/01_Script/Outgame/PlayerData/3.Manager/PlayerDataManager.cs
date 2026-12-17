@@ -5,7 +5,7 @@ using UnityEngine;
 public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
 {
     // 골드처럼 모아서 보내는 변경을 서버에 보내는 간격(초).
-    [SerializeField] private float _saveInterval = 5f;
+    [SerializeField] private float _saveInterval = 3f;
 
     private ServerPlayerDataRepository _repository;
     private float _elapsed;
