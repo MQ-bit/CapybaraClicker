@@ -3,24 +3,28 @@ using System;
 // 가입이나 로그인이 성공했는지와, 실패했다면 그 이유를 담는 값 객체.
 public sealed class AuthResult
 {
-    private static readonly AuthResult SuccessResult = new AuthResult(true, null);
-
     public bool IsSuccess { get; }
 
     // 성공이면 null이다.
     public AuthFailReason? FailReason { get; }
 
-    private AuthResult(bool isSuccess, AuthFailReason? failReason)
+    // 로그인한 계정의 이메일과 서버가 발급한 토큰. 실패면 null이다.
+    public string Email { get; }
+    public string AccessToken { get; }
+
+    private AuthResult(bool isSuccess, AuthFailReason? failReason, string email, string accessToken)
     {
         // 생성자는 막아 두고 Success와 Fail로만 만든다.
         IsSuccess = isSuccess;
         FailReason = failReason;
+        Email = email;
+        AccessToken = accessToken;
     }
 
-    public static AuthResult Success()
+    public static AuthResult Success(string email = null, string accessToken = null)
     {
-        // 성공 결과는 늘 같으므로 하나를 나눠 쓴다.
-        return SuccessResult;
+        // 로그인한 계정의 이메일과 토큰을 담은 성공 결과를 만든다.
+        return new AuthResult(true, null, email, accessToken);
     }
 
     public static AuthResult Fail(AuthFailReason reason)
@@ -32,7 +36,7 @@ public sealed class AuthResult
         }
 
         // 이유를 담은 실패 결과를 만든다.
-        return new AuthResult(false, reason);
+        return new AuthResult(false, reason, null, null);
     }
 
     public override string ToString()

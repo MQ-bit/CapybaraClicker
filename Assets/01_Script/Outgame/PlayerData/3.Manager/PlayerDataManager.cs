@@ -46,7 +46,8 @@ public class PlayerDataManager : SingletonBehaviour<PlayerDataManager>
     public async UniTask LoadAsync()
     {
         // 데이터를 모두 읽은 뒤에 저장소를 바꿔, 읽다 실패하면 반쯤 읽은 저장소가 매니저에 넘어가지 않게 한다.
-        ServerPlayerDataRepository repository = new ServerPlayerDataRepository();
+        string token = AccountManager.Instance.AccessToken;
+        ServerPlayerDataRepository repository = new ServerPlayerDataRepository(token);
         await repository.LoadAsync();
         _repository = repository;
     }

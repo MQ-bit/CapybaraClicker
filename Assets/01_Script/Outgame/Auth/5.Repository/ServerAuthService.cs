@@ -44,12 +44,19 @@ public class ServerAuthService : IAuthService
             return AuthResult.Fail(AuthFailReason.ServerError);
         }
 
-        // 로그인 성공을 알린다.
-        return AuthResult.Success();
+        // 응답에 이메일이나 토큰이 없으면 진행 데이터를 주고받을 수 없으므로 서버 오류로 다룬다.
+        LoginResponse login = JsonUtility.FromJson<LoginResponse>(response.Body);
+        if (login == null || string.IsNullOrEmpty(login.email) || string.IsNullOrEmpty(login.access_token))
+        {
+            return AuthResult.Fail(AuthFailReason.ServerError);
+        }
+
+        // 서버가 준 이메일과 토큰을 담아 로그인 성공을 알린다.
+        return AuthResult.Success(login.email, login.access_token);
     }
 
     public void LogOut()
     {
-        // 로그인한 이메일은 AccountManager가 비운다. 서버에 알릴 것은 아직 없다.
+        // 로그인한 이메일과 토큰은 AccountManager가 비운다. 서버에 알릴 것은 아직 없다.
     }
 }
